@@ -1,0 +1,15 @@
+server:
+  port: 8081
+spring:
+  application:
+    name: kyra-catalog-service
+  data:
+    elasticsearch:
+      repositories:
+        enabled: true
+  jackson:
+    time-zone: UTC
+    default-property-inclusion: non_null
+kyra:
+  security:
+    mode: keycloak

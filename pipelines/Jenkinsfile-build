@@ -1,0 +1,62 @@
+pipeline {
+  agent {
+    docker {
+      image 'maven:3.9.9-eclipse-temurin-21'
+      args '-v $HOME/.m2:/root/.m2'
+    }
+  }
+
+  stages {
+    stage('Checkout') {
+      steps {
+        checkout scm
+      }
+    }
+
+    stage('Verify') {
+      steps {
+
+        // Read artifact details from POM
+        script {
+          def pom = readMavenPom file: 'pom.xml'
+          env.ARTIFACT_ID = pom.artifactId
+          env.VERSION     = pom.version
+          echo "Artifact: ${env.ARTIFACT_ID}, Version: ${env.VERSION}"
+        }
+
+        sh 'mvn -B clean verify'
+      }
+    }
+    
+    stage('SonarQube analysis') {
+      steps {
+        withSonarQubeEnv('SonarQube-Local') {
+          sh 'mvn -B sonar:sonar'
+        }
+      }
+    }
+
+    stage('Push prerelease image') {
+      agent any
+
+      environment {
+        DOCKER_CREDENTIALS_ID = 'dockerhub-token'
+        DOCKER_REPOSITORY = 'markosrial'
+      }
+
+      steps {
+
+        script {
+            def imageName = "${DOCKER_REPOSITORY}/${env.ARTIFACT_ID}"
+            def dockerImage = docker.build(imageName, '-f docker/Dockerfile .')
+
+            docker.withRegistry('https://registry.hub.docker.com', "${DOCKER_CREDENTIALS_ID}") {
+              dockerImage.push('prerelease')
+            }
+        }
+      }
+
+    }
+
+  }
+}
