@@ -1,0 +1,15 @@
+spring:
+  elasticsearch:
+    uris: http://localhost:9200
+    username: elastic
+    password: admin
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:9010/realms/kyra
+
+kyra:
+  security:
+    mode: keycloak
+    client-id: kyra-catalog-service
