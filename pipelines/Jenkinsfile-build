@@ -6,9 +6,14 @@ pipeline {
     }
   }
 
+  options {
+    skipDefaultCheckout()
+  }
+
   stages {
     stage('Checkout') {
       steps {
+        cleanWs()
         checkout scm
       }
     }
@@ -37,7 +42,7 @@ pipeline {
     }
 
     stage('Push prerelease image') {
-      agent any
+      agent none
 
       environment {
         DOCKER_CREDENTIALS_ID = 'dockerhub-token'

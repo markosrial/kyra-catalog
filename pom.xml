@@ -14,7 +14,7 @@
 
     <!-- ******* PARENT INFO ******* -->
     <groupId>com.kyra</groupId>
-    <artifactId>catalog-service</artifactId>
+    <artifactId>kyra-catalog-service</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>KYRA Catalog</name>
     <description>Kyra Catalog Service</description>
