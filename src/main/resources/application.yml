@@ -7,9 +7,48 @@ spring:
     elasticsearch:
       repositories:
         enabled: true
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      auto-commit: false
+      minimum-idle: 2
+      maximum-pool-size: 4
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    defer-datasource-initialization: true
+    open-in-view: false
+  sql:
+    init:
+      mode: never
   jackson:
     time-zone: UTC
     default-property-inclusion: non_null
+  clients:
+    google-books-api:
+      base-url: "https://www.googleapis.com/books/v1"
+      api-key: "${GOOGLE_BOOKS_API_KEY:google-books-api-key}"
+    hardcover-api:
+      base-url: "https://api.hardcover.app/v1/graphql"
+      api-key: "${HARDCOVER_API_KEY:hardcover-api-key}"
+
 kyra:
   security:
     mode: keycloak
+  config:
+    catalog:
+      max-add-books-batch-size: 1_000
+    book-retrieval:
+      max-single-task-batch-size: 1_000
+      max-single-task-errors: 10
+      google-page-size: 40
+      hardcover-page-size: 200
+      executor-pool-size: 20
+      executor-queue-size: 100
+      max-book-drafts-batch-size: 1_000
