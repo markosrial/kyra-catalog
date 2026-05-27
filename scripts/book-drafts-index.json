@@ -1,0 +1,16 @@
+{
+  "mappings": {
+    "properties": {
+      "book": {
+        "type": "object"
+      },
+      "timestamp": {
+        "type": "date",
+        "format": "date_time"
+      },
+      "source": {
+        "type": "keyword"
+      }
+    }
+  }
+}

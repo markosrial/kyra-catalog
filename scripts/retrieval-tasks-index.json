@@ -1,0 +1,33 @@
+{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0
+  },
+  "mappings": {
+    "properties": {
+      "status": {
+        "type": "keyword"
+      },
+      "retrievalSearch": {
+        "type": "text"
+      },
+      "totalNewBooks": {
+        "type": "long"
+      },
+      "totalRetrievedBooks": {
+        "type": "long"
+      },
+      "errorMessage": {
+        "type": "text"
+      },
+      "createdAt": {
+        "type": "date",
+        "format": "date_time"
+      },
+      "completedAt": {
+        "type": "date",
+        "format": "date_time"
+      }
+    }
+  }
+}

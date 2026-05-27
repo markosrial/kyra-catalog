@@ -1,0 +1,59 @@
+{
+  "properties": {
+    "bookId": {
+      "type": "keyword"
+    },
+    "isbn": {
+      "type": "keyword"
+    },
+    "title": {
+      "type": "keyword",
+      "fields": {
+        "autocomplete": {
+          "type": "completion"
+        },
+        "text": {
+          "type": "text"
+        }
+      }
+    },
+    "genres": {
+      "type": "keyword"
+    },
+    "tropes": {
+      "type": "keyword"
+    },
+    "authors": {
+      "type": "keyword",
+      "fields": {
+        "autocomplete": {
+          "type": "completion"
+        },
+        "text": {
+          "type": "text"
+        }
+      }
+    },
+    "published": {
+      "type": "date",
+      "format": "date"
+    },
+    "numPages": {
+      "type": "integer"
+    },
+    "imageLink": {
+      "type": "keyword"
+    },
+    "synopsis": {
+      "type": "text"
+    },
+    "created": {
+      "type": "date",
+      "format": "date_time"
+    },
+    "modified": {
+      "type": "date",
+      "format": "date_time"
+    }
+  }
+}
