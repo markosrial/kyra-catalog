@@ -866,7 +866,11 @@ class CatalogControllerTest {
                 .synopsis("A city of gods falls into darkness.")
                 .imageLink("https://mock.image.com/elantris.jpg")
                 .numPages(638).build()))
-        .pageNumber(0).pageSize(20).totalElements(1).totalPages(1).build();
+        .pageNumber(0)
+        .pageSize(20)
+        .totalElements(1)
+        .totalPages(1)
+        .build();
 
     when(catalogService.getLastPublishedBooks(any(PageRequest.class)))
         .thenReturn(lastBooks);
@@ -932,7 +936,7 @@ class CatalogControllerTest {
     mockMvc.perform(get("/api/v1/catalog/books/last-published")
             .param("page", "invalid")
             .param("size", "20")
-            .with(httpBasic("user", "user")))
+            .with(USER))
         .andExpect(status().isBadRequest())
         .andExpect(content().json("""
             {
@@ -943,18 +947,18 @@ class CatalogControllerTest {
     mockMvc.perform(get("/api/v1/catalog/books/last-published")
             .param("page", "1")
             .param("size", "invalid")
-            .with(httpBasic("user", "user")))
+            .with(USER))
         .andExpect(status().isBadRequest())
         .andExpect(content().json("""
             {
                 "error":"Method parameter 'size': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: \\"invalid\\""
-             }
+            }
             """));
 
     mockMvc.perform(get("/api/v1/catalog/books/last-published")
             .param("page", "-1")
             .param("size", "0")
-            .with(httpBasic("user", "user")))
+            .with(USER))
         .andExpect(status().isBadRequest())
         .andExpect(content().json("""
             {
@@ -1146,7 +1150,7 @@ class CatalogControllerTest {
                   }
                 }
                 """)
-            .with(httpBasic("user", "user")))
+            .with(USER))
         .andExpect(status().isBadRequest())
         .andExpect(content().json("""
             {

@@ -47,6 +47,7 @@ public class NoOpSecurityConfig {
         .authorities(
             UserPermissions.MANAGE_CATALOG,
             UserPermissions.READ_CATALOG,
+            UserPermissions.READ_RETRIEVAL_TASKS,
             UserPermissions.MANAGE_RETRIEVAL_TASKS,
             UserPermissions.EXECUTE_RETRIEVAL_TASKS,
             UserPermissions.QUERY_EXTERNAL_SOURCE_BOOKS,

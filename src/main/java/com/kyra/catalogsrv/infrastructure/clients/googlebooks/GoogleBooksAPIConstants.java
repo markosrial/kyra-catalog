@@ -6,6 +6,11 @@ public class GoogleBooksAPIConstants {
 
   public static final String API_KEY = "key";
 
+  /* Routes */
+
+  public static final String VOLUMES_PATH = "/volumes";
+
+
   /* Query filtering */
 
   public static final String QUERY_PARAM = "q";

@@ -5,6 +5,7 @@ import com.kyra.catalogsrv.core.domain.catalog.BookSourcePlugin;
 import com.kyra.catalogsrv.infrastructure.repositories.elasticsearch.constants.IndexNames;
 import java.time.OffsetDateTime;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -20,6 +21,7 @@ import org.springframework.data.elasticsearch.annotations.FieldType;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 @Document(indexName = IndexNames.BOOK_DRAFTS, createIndex = false)
 public class BookDraft {
 

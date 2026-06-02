@@ -108,6 +108,7 @@ public class CatalogServiceImpl implements CatalogService {
     book.setGenres(updatedBook.getGenres());
     book.setTropes(updatedBook.getTropes());
     book.setPublished(updatedBook.getPublished());
+    book.setNumPages(updatedBook.getNumPages());
     book.setSynopsis(updatedBook.getSynopsis());
     book.setImageLink(updatedBook.getImageLink());
 

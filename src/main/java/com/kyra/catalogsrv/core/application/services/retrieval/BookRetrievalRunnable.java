@@ -16,7 +16,6 @@ import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -32,8 +31,7 @@ public class BookRetrievalRunnable {
 
   private BookRetrievalConfigProperties config;
 
-
-  @Transactional(propagation = Propagation.REQUIRES_NEW)
+  @Transactional
   public void runTask(String taskId, BookSourcePlugin sourcePlugin, BookRetrievalPlugin plugin,
       PluginSearchParams searchParams) {
 
@@ -42,7 +40,9 @@ public class BookRetrievalRunnable {
       final int MAX_ERROR_COUNT = config.getMaxSingleTaskErrors();
       final int MAX_BATCH_SIZE = config.getMaxSingleTaskBatchSize();
 
-      retrievalTasksRepository.startTask(taskId);
+      if (retrievalTasksRepository.startTask(taskId) == 0) {
+        throw new UnsupportedOperationException(String.format("Failed to start the task '%s'", taskId));
+      }
 
       // Retrieving iteration
       int page = 0;

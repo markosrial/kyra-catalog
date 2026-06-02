@@ -63,10 +63,15 @@ public class BookRetrievalTaskServiceImpl implements BookRetrievalTaskService {
       throw new UnsupportedRetrievalParamsException();
     }
 
-    RetrievalTask task = RetrievalTask.builder().id(IdGeneratorUtils.randomUUIDString())
-        .params(searchParams).status(TaskStatus.REGISTERED)
-        .createdAt(OffsetDateTime.now(ZoneOffset.UTC)).build();
+    RetrievalTask task = RetrievalTask.builder()
+        .id(IdGeneratorUtils.randomUUIDString())
+        .params(searchParams)
+        .status(TaskStatus.REGISTERED)
+        .createdAt(OffsetDateTime.now(ZoneOffset.UTC))
+        .build();
     task = retrievalTasksRepository.save(task);
+    // Make sure the task is persisted before running the task
+    retrievalTasksRepository.flush();
 
     // Run the task asynchronously to retrieve books from the source plugin
     String taskId = task.getId();

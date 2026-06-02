@@ -16,6 +16,11 @@ public interface CommonMapper {
 
   @Named("iso2ToLocale")
   static Locale iso2ToLocale(String language) {
+
+    if (language == null) {
+      return null;
+    }
+
     return Locale.forLanguageTag(language);
   }
 

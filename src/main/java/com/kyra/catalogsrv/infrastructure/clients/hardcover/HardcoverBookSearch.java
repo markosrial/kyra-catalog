@@ -16,6 +16,7 @@ public class HardcoverBookSearch {
 
   private int page;
 
-  private int perPage;
+  @Builder.Default
+  private int perPage = 20;
 
 }

@@ -71,7 +71,9 @@ public class GoogleBooksRetrievalPlugin implements BookRetrievalPlugin<GoogleBoo
 
     List<GoogleVolumeDto> googleVolumes = googleBooksAPIClient.searchVolumes(searchBuilder.build());
 
-    return bookDraftMapper.fromGoogleBooks(googleVolumes);
+    // Return empty list if no results (null or empty list)
+    return Optional.ofNullable(bookDraftMapper.fromGoogleBooks(googleVolumes)).orElse(List.of());
+
   }
 
   @Override

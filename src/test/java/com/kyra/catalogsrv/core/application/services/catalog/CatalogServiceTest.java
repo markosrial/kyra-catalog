@@ -17,6 +17,7 @@ import com.kyra.catalogsrv.core.domain.common.PageResult;
 import com.kyra.catalogsrv.core.domain.exceptions.BatchLimitExceededException;
 import com.kyra.catalogsrv.core.domain.exceptions.DuplicatedInstancePropertyException;
 import com.kyra.catalogsrv.core.domain.exceptions.InstanceNotFoundException;
+import com.kyra.catalogsrv.core.domain.exceptions.InstancePropertyNotFoundException;
 import com.kyra.catalogsrv.infrastructure.repositories.elasticsearch.constants.BookProps;
 import com.kyra.catalogsrv.testutils.shared.AuditHandlerConfiguration;
 import com.kyra.catalogsrv.testutils.testcontainers.ElasticsearchMixin;
@@ -122,6 +123,7 @@ class CatalogServiceTest implements ElasticsearchMixin {
         .published(LocalDate.parse("2005-08-31"))
         .genres(List.of(Genre.FANTASY, Genre.MYTHOLOGICAL))
         .tropes(List.of(Trope.HEROES_JOURNEY, Trope.REDEMPTION_OF_THE_VILLAIN))
+        .numPages(200)
         .synopsis("This is a synopsis sample.")
         .imageLink("https://mock.image.com/12345")
         .build();
@@ -137,6 +139,7 @@ class CatalogServiceTest implements ElasticsearchMixin {
     assertEquals(LocalDate.parse("2005-08-31"), book.getPublished());
     assertEquals(List.of(Genre.FANTASY, Genre.MYTHOLOGICAL), book.getGenres());
     assertEquals(List.of(Trope.HEROES_JOURNEY, Trope.REDEMPTION_OF_THE_VILLAIN), book.getTropes());
+    assertEquals(200, book.getNumPages());
     assertEquals("This is a synopsis sample.", book.getSynopsis());
     assertEquals("https://mock.image.com/12345", book.getImageLink());
 
@@ -165,6 +168,19 @@ class CatalogServiceTest implements ElasticsearchMixin {
 
     assertThrows(DuplicatedInstancePropertyException.class, () -> {
       catalogService.addBook(newBook);
+    });
+
+  }
+
+  @Test
+  void getBook_NotFound() {
+
+    assertThrows(InstanceNotFoundException.class, () -> {
+      catalogService.getBook("non-existent-id");
+    });
+
+    assertThrows(InstancePropertyNotFoundException.class, () -> {
+      catalogService.getBookByISBN("non-existent-isbn");
     });
 
   }
@@ -292,6 +308,7 @@ class CatalogServiceTest implements ElasticsearchMixin {
         .published(LocalDate.parse("2005-08-31"))
         .genres(List.of(Genre.FANTASY, Genre.MYTHOLOGICAL))
         .tropes(List.of(Trope.HEROES_JOURNEY, Trope.REDEMPTION_OF_THE_VILLAIN))
+        .numPages(200)
         .synopsis("This is a synopsis sample.")
         .imageLink("https://mock.image.com/12345")
         .build();
@@ -306,6 +323,7 @@ class CatalogServiceTest implements ElasticsearchMixin {
         .published(LocalDate.parse("2006-01-15"))
         .genres(List.of(Genre.FANTASY, Genre.FICTION))
         .tropes(List.of(Trope.HEROES_JOURNEY, Trope.REDEMPTION_ARC))
+        .numPages(210)
         .synopsis("This is an updated synopsis sample.")
         .imageLink("https://mock.image.com/99999")
         .build();
@@ -320,6 +338,7 @@ class CatalogServiceTest implements ElasticsearchMixin {
     assertEquals(LocalDate.parse("2006-01-15"), result.getPublished());
     assertEquals(List.of(Genre.FANTASY, Genre.FICTION), result.getGenres());
     assertEquals(List.of(Trope.HEROES_JOURNEY, Trope.REDEMPTION_ARC), result.getTropes());
+    assertEquals(210, result.getNumPages());
     assertEquals("This is an updated synopsis sample.", result.getSynopsis());
     assertEquals("https://mock.image.com/99999", result.getImageLink());
 

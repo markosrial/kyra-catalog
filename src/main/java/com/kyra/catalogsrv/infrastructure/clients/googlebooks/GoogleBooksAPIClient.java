@@ -2,11 +2,17 @@ package com.kyra.catalogsrv.infrastructure.clients.googlebooks;
 
 import static com.kyra.catalogsrv.infrastructure.clients.googlebooks.GoogleBooksAPIConstants.API_KEY;
 import static com.kyra.catalogsrv.infrastructure.clients.googlebooks.GoogleBooksAPIConstants.FILTER_CONCAT_DELIMITER;
+import static com.kyra.catalogsrv.infrastructure.clients.googlebooks.GoogleBooksAPIConstants.LANG_PARAM;
+import static com.kyra.catalogsrv.infrastructure.clients.googlebooks.GoogleBooksAPIConstants.PAGINATION_SIZE;
+import static com.kyra.catalogsrv.infrastructure.clients.googlebooks.GoogleBooksAPIConstants.PAGINATION_START;
 import static com.kyra.catalogsrv.infrastructure.clients.googlebooks.GoogleBooksAPIConstants.PRINT_TYPE_BOOKS;
+import static com.kyra.catalogsrv.infrastructure.clients.googlebooks.GoogleBooksAPIConstants.PRINT_TYPE_PARAM;
 import static com.kyra.catalogsrv.infrastructure.clients.googlebooks.GoogleBooksAPIConstants.QUERY_AUTHOR_FILTER;
 import static com.kyra.catalogsrv.infrastructure.clients.googlebooks.GoogleBooksAPIConstants.QUERY_ISBN_FILTER;
+import static com.kyra.catalogsrv.infrastructure.clients.googlebooks.GoogleBooksAPIConstants.QUERY_PARAM;
 import static com.kyra.catalogsrv.infrastructure.clients.googlebooks.GoogleBooksAPIConstants.QUERY_SUBJECT_FILTER;
 import static com.kyra.catalogsrv.infrastructure.clients.googlebooks.GoogleBooksAPIConstants.QUERY_TITLE_FILTER;
+import static com.kyra.catalogsrv.infrastructure.clients.googlebooks.GoogleBooksAPIConstants.VOLUMES_PATH;
 
 import com.kyra.catalogsrv.infrastructure.clients.common.ClientConstants;
 import com.kyra.catalogsrv.infrastructure.clients.configuration.RestClientProperties;
@@ -16,7 +22,6 @@ import jakarta.validation.constraints.NotNull;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
@@ -35,7 +40,6 @@ public class GoogleBooksAPIClient {
   private final RestClientProperties clientProperties;
   private RestClient restClient;
 
-  @Autowired
   public GoogleBooksAPIClient(
       @Qualifier(ClientConstants.GOOGLE_BOOKS_REST_CLIENT) RestClient restClient,
       @Qualifier("googleBooksClientProperties") RestClientProperties clientProperties) {
@@ -49,14 +53,14 @@ public class GoogleBooksAPIClient {
     GoogleVolumesResponseDto volumesList = restClient.get()
         .uri(uriBuilder -> {
           uriBuilder
-              .path("/volumes")
-              .queryParam("q", search.isFiltering() ? toFilterQueryString(search) : "")
-              .queryParam("printType", PRINT_TYPE_BOOKS)
-              .queryParam("startIndex", search.getStartIndex())
-              .queryParam("maxResults", search.getMaxResults());
+              .path(VOLUMES_PATH)
+              .queryParam(QUERY_PARAM, toFilterQueryString(search))
+              .queryParam(PRINT_TYPE_PARAM, PRINT_TYPE_BOOKS)
+              .queryParam(PAGINATION_START, search.getStartIndex())
+              .queryParam(PAGINATION_SIZE, search.getMaxResults());
 
           if (!search.getLanguage().isBlank()) {
-            uriBuilder.queryParam("langRestrict", search.getLanguage());
+            uriBuilder.queryParam(LANG_PARAM, search.getLanguage());
           }
 
           withAPIKey(uriBuilder);
@@ -81,7 +85,7 @@ public class GoogleBooksAPIClient {
 
   private String toFilterQueryString(GoogleBookSearch search) {
 
-    if (!search.isFiltering()) {
+    if (search == null || !search.isFiltering()) {
       return "";
     }
 
