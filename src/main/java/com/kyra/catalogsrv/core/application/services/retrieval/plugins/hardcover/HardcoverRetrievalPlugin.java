@@ -59,11 +59,15 @@ public class HardcoverRetrievalPlugin implements BookRetrievalPlugin<HardcoverSe
   @Override
   public Optional<BookDraft> getBookByISBN(String isbn) {
 
+    if (isbn == null || isbn.isBlank()) {
+      return Optional.empty();
+    }
+
     List<HardcoverBookDto> hardcoverBooks = hardcoverAPIClient.searchBooks(
         HardcoverBookSearch.builder()
             .query(isbn)
             .fields(List.of(HardcoverAPIConstants.BOOK_ISBNS))
-            .page(1)
+            .page(0)
             .perPage(1)
             .build());
 
@@ -77,11 +81,15 @@ public class HardcoverRetrievalPlugin implements BookRetrievalPlugin<HardcoverSe
   @Override
   public Optional<BookDraft> getBookByTitle(String title) {
 
+    if (title == null || title.isBlank()) {
+      return Optional.empty();
+    }
+    
     List<HardcoverBookDto> hardcoverBooks = hardcoverAPIClient.searchBooks(
         HardcoverBookSearch.builder()
             .query(title)
             .fields(List.of(HardcoverAPIConstants.BOOK_TITLE))
-            .page(1)
+            .page(0)
             .perPage(1)
             .build());
 
@@ -93,6 +101,10 @@ public class HardcoverRetrievalPlugin implements BookRetrievalPlugin<HardcoverSe
   }
 
   private List<String> getSearchRelatedFields(HardcoverSearchParams searchParams) {
+
+    if (searchParams.getQueryType() == null) {
+      return List.of();
+    }
 
     return searchParams.getQueryType().stream()
         .flatMap(t -> t.getRelatedFields().stream())

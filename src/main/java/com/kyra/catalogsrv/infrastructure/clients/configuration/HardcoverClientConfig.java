@@ -11,15 +11,9 @@ import org.springframework.web.client.RestClient;
 @Configuration
 public class HardcoverClientConfig {
 
-  private final RestClientProperties clientProperties;
-
-  public HardcoverClientConfig(
-      @Qualifier("hardcoverClientProperties") RestClientProperties clientProperties) {
-    this.clientProperties = clientProperties;
-  }
-
   @Bean(ClientConstants.HARDCOVER_GRAPH_QL_CLIENT)
-  public HttpSyncGraphQlClient graphQlClient() {
+  public HttpSyncGraphQlClient graphQlClient(
+      @Qualifier("hardcoverClientProperties") RestClientProperties clientProperties) {
     RestClient restClient = RestClient.builder()
         .baseUrl(clientProperties.getBaseUrl())
         .defaultHeader(HttpHeaders.AUTHORIZATION, clientProperties.getApiKey())

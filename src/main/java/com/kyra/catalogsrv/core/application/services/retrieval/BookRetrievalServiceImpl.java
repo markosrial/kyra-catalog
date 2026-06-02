@@ -102,7 +102,7 @@ public class BookRetrievalServiceImpl implements BookRetrievalService {
   @Override
   public List<String> completeDrafts(List<String> draftIds) throws BatchLimitExceededException {
 
-    List<BookDraft> drafts = bookDraftsRepository.findByIdIn(draftIds);
+    List<BookDraft> drafts = bookDraftsRepository.findAllById(draftIds);
 
     // Move books to the catalog repository
     List<Book> newBooks = catalogService.addBooks(drafts.stream().map(d -> d.getBook()).toList());
@@ -119,7 +119,7 @@ public class BookRetrievalServiceImpl implements BookRetrievalService {
       throw new BatchLimitExceededException(bookRetrievalProperties.getMaxBookDraftsBatchSize());
     }
 
-    List<BookDraft> drafts = bookDraftsRepository.findByIdIn(draftIds);
+    List<BookDraft> drafts = bookDraftsRepository.findAllById(draftIds);
     List<String> discardedISBNs = drafts.stream().map(d -> d.getBook().getIsbn()).toList();
 
     bookDraftsRepository.deleteAll(drafts);

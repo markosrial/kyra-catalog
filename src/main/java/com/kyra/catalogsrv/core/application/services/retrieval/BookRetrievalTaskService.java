@@ -19,7 +19,6 @@ public interface BookRetrievalTaskService {
   RetrievalTask triggerTask(BookSourcePlugin sourcePlugin, PluginSearchParams searchParams)
       throws UnsupportedRetrievalParamsException;
 
-
   PageResult<RetrievalTask> getTasks(PageRequest pageOptions);
 
   PageResult<RetrievalTask> getRecentCompletedTasks(Duration duration, PageRequest pageOptions);

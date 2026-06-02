@@ -1,5 +1,6 @@
 package com.kyra.catalogsrv.presentation.rest;
 
+import com.kyra.catalogsrv.common.validations.anotations.ValidISBN13;
 import com.kyra.catalogsrv.configuration.security.UserPermissions;
 import com.kyra.catalogsrv.core.application.services.retrieval.BookRetrievalService;
 import com.kyra.catalogsrv.core.application.services.retrieval.BookRetrievalTaskService;
@@ -14,6 +15,10 @@ import com.kyra.catalogsrv.presentation.rest.dtos.retrieval.BookRetrievalMapper;
 import com.kyra.catalogsrv.presentation.rest.dtos.retrieval.BookRetrievalParamsDto;
 import com.kyra.catalogsrv.presentation.rest.dtos.retrieval.RetrievalOptionsDto;
 import com.kyra.catalogsrv.presentation.rest.dtos.retrieval.RetrievalTaskDto;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 import java.time.Duration;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
@@ -21,6 +26,7 @@ import lombok.AllArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -33,6 +39,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1/books-retrieval")
+@Validated
 @AllArgsConstructor
 public class BookRetrievalController {
 
@@ -58,8 +65,9 @@ public class BookRetrievalController {
   @GetMapping("/tasks")
   @PreAuthorize("hasAuthority('" + UserPermissions.READ_RETRIEVAL_TASKS + "')")
   @ResponseStatus(HttpStatus.OK)
-  public PageResultDto<RetrievalTaskDto> searchTasks(@RequestParam(defaultValue = "0") int page,
-      @RequestParam(defaultValue = "20") int size) {
+  public PageResultDto<RetrievalTaskDto> searchTasks(
+      @PositiveOrZero @RequestParam(defaultValue = "0") int page,
+      @Positive @RequestParam(defaultValue = "20") int size) {
     return bookRetrievalMapper.toRetrievalTaskDtos(
         bookRetrievalTaskService.getTasks(PageRequest.of(page, size)));
   }
@@ -68,8 +76,8 @@ public class BookRetrievalController {
   @PreAuthorize("hasAuthority('" + UserPermissions.READ_RETRIEVAL_TASKS + "')")
   @ResponseStatus(HttpStatus.OK)
   public PageResultDto<RetrievalTaskDto> searchActiveTasks(
-      @RequestParam(defaultValue = "0") int page,
-      @RequestParam(defaultValue = "20") int size) {
+      @PositiveOrZero @RequestParam(defaultValue = "0") int page,
+      @Positive @RequestParam(defaultValue = "20") int size) {
     return bookRetrievalMapper.toRetrievalTaskDtos(
         bookRetrievalTaskService.getActiveTasks(PageRequest.of(page, size)));
   }
@@ -78,8 +86,9 @@ public class BookRetrievalController {
   @PreAuthorize("hasAuthority('" + UserPermissions.READ_RETRIEVAL_TASKS + "')")
   @ResponseStatus(HttpStatus.OK)
   public PageResultDto<RetrievalTaskDto> searchRecentFinishedTasks(
-      @RequestParam(defaultValue = "3") int hoursBack,
-      @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
+      @Positive @RequestParam(defaultValue = "3") int hoursBack,
+      @PositiveOrZero @RequestParam(defaultValue = "0") int page,
+      @Positive @RequestParam(defaultValue = "20") int size) {
     return bookRetrievalMapper.toRetrievalTaskDtos(
         bookRetrievalTaskService.getRecentCompletedTasks(Duration.of(hoursBack, ChronoUnit.HOURS),
             PageRequest.of(page, size)));
@@ -107,7 +116,7 @@ public class BookRetrievalController {
   @PostMapping("/tasks/trigger-retrieval")
   @PreAuthorize("hasAuthority('" + UserPermissions.EXECUTE_RETRIEVAL_TASKS + "')")
   @ResponseStatus(HttpStatus.CREATED)
-  public RetrievalTaskDto triggerBookRetrievalTask(@RequestBody BookRetrievalParamsDto params)
+  public RetrievalTaskDto triggerBookRetrievalTask(@Valid @RequestBody BookRetrievalParamsDto params)
       throws RetrievalParamsException {
 
     BookSourcePlugin source = BookSourcePlugin.fromValue(params.getSource());
@@ -120,14 +129,14 @@ public class BookRetrievalController {
   @GetMapping("/search/by-isbn/{isbn}")
   @PreAuthorize("hasAuthority('" + UserPermissions.QUERY_EXTERNAL_SOURCE_BOOKS + "')")
   @ResponseStatus(HttpStatus.OK)
-  public List<BookDraftDto> searchByISBN(@PathVariable String isbn) {
+  public List<BookDraftDto> searchByISBN(@ValidISBN13 @PathVariable String isbn) {
     return bookRetrievalMapper.toBookDraftDtos(bookRetrievalService.byISBN(isbn));
   }
 
   @GetMapping("/search/by-title/{title}")
   @PreAuthorize("hasAuthority('" + UserPermissions.QUERY_EXTERNAL_SOURCE_BOOKS + "')")
   @ResponseStatus(HttpStatus.OK)
-  public List<BookDraftDto> searchByTitle(@PathVariable String title) {
+  public List<BookDraftDto> searchByTitle(@NotBlank @PathVariable String title) {
     return bookRetrievalMapper.toBookDraftDtos(bookRetrievalService.byTitle(title));
   }
 
@@ -138,8 +147,9 @@ public class BookRetrievalController {
   @GetMapping("/drafts")
   @PreAuthorize("hasAuthority('" + UserPermissions.READ_BOOK_DRAFTS + "')")
   @ResponseStatus(HttpStatus.OK)
-  public PageResultDto<BookDraftDto> searchDrafts(@RequestParam(defaultValue = "0") int page,
-      @RequestParam(defaultValue = "20") int size) {
+  public PageResultDto<BookDraftDto> searchDrafts(
+      @PositiveOrZero @RequestParam(defaultValue = "0") int page,
+      @Positive @RequestParam(defaultValue = "20") int size) {
     return bookRetrievalMapper.toBookDraftDtos(
         bookRetrievalService.searchDrafts(PageRequest.of(page, size)));
   }
@@ -147,7 +157,7 @@ public class BookRetrievalController {
   @PutMapping("/drafts/complete")
   @PreAuthorize("hasAuthority('" + UserPermissions.MANAGE_BOOK_DRAFTS + "')")
   @ResponseStatus(HttpStatus.OK)
-  public List<String> completeDrafts(@RequestBody List<String> draftIds)
+  public List<String> completeDrafts(@RequestBody List<@NotBlank String> draftIds)
       throws BatchLimitExceededException {
     return bookRetrievalService.completeDrafts(draftIds);
   }
@@ -155,7 +165,7 @@ public class BookRetrievalController {
   @PutMapping("/drafts/discard")
   @PreAuthorize("hasAuthority('" + UserPermissions.MANAGE_BOOK_DRAFTS + "')")
   @ResponseStatus(HttpStatus.OK)
-  public List<String> discardDrafts(@RequestBody List<String> draftIds)
+  public List<String> discardDrafts(@RequestBody List<@NotBlank String> draftIds)
       throws BatchLimitExceededException {
     return bookRetrievalService.discardDrafts(draftIds);
   }

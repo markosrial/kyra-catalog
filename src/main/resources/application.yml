@@ -21,7 +21,6 @@ spring:
       hibernate:
         jdbc:
           time_zone: UTC
-    database-platform: org.hibernate.dialect.PostgreSQLDialect
     defer-datasource-initialization: true
     open-in-view: false
   sql:

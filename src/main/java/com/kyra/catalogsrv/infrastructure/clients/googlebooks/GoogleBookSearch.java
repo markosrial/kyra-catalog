@@ -27,7 +27,8 @@ public class GoogleBookSearch {
 
   private int startIndex;
 
-  private int maxResults;
+  @Builder.Default
+  private int maxResults = 20;
 
   public boolean isFiltering() {
     return !title.isBlank() || !author.isBlank() || !subjects.isEmpty() || !isbn.isBlank();

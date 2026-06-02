@@ -9,15 +9,8 @@ import org.springframework.web.client.RestClient;
 @Configuration
 public class GoogleBooksClientConfig {
 
-  private final RestClientProperties clientProperties;
-
-  public GoogleBooksClientConfig(
-      @Qualifier("googleBooksClientProperties") RestClientProperties clientProperties) {
-    this.clientProperties = clientProperties;
-  }
-
   @Bean(ClientConstants.GOOGLE_BOOKS_REST_CLIENT)
-  public RestClient restClient() {
+  public RestClient restClient(@Qualifier("googleBooksClientProperties") RestClientProperties clientProperties) {
     return RestClient.builder()
         .baseUrl(clientProperties.getBaseUrl())
         .build();

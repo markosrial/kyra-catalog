@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface BookDraftsRepository extends ElasticsearchRepository<BookDraft, String> {
 
-  List<BookDraft> findByIdIn(List<String> ids);
+  @Override
+  List<BookDraft> findAllById(Iterable<String> ids);
 
 }

@@ -1,5 +1,6 @@
 package com.kyra.catalogsrv.presentation.rest.dtos.retrieval;
 
+import com.kyra.catalogsrv.core.domain.catalog.BookSourcePlugin;
 import com.kyra.catalogsrv.core.domain.common.PageResult;
 import com.kyra.catalogsrv.core.domain.retrieval.BookDraft;
 import com.kyra.catalogsrv.core.domain.retrieval.GoogleBooksSearchParams;
@@ -21,11 +22,9 @@ public interface BookRetrievalMapper {
 
   PageResultDto<RetrievalTaskDto> toRetrievalTaskDtos(PageResult<RetrievalTask> retrievalTask);
 
-  @Mapping(target = "isbn", source = "isbn", qualifiedByName = "normalizeISBN")
-  @Mapping(target = "language", source = "language", qualifiedByName = "iso2ToLocale")
-  GoogleBooksSearchParams toGoogleBooksSearchParams(GoogleBooksRetrievalParamsDto google);
+  GoogleBooksRetrievalParamsDto toGoogleBooksSearchParamsDto(GoogleBooksSearchParams google);
 
-  HardcoverSearchParams toHardcoverSearchParams(HardcoverRetrievalParamsDto hardcover);
+  HardcoverRetrievalParamsDto toHardcoverSearchParamsDto(HardcoverSearchParams hardcover);
 
   BookDraftDto toBookDraftDto(BookDraft bookDraft);
 
@@ -33,6 +32,11 @@ public interface BookRetrievalMapper {
 
   PageResultDto<BookDraftDto> toBookDraftDtos(PageResult<BookDraft> bookDraft);
 
+  @Mapping(target = "isbn", source = "isbn", qualifiedByName = "normalizeISBN")
+  @Mapping(target = "language", source = "language", qualifiedByName = "iso2ToLocale")
+  GoogleBooksSearchParams toGoogleBooksSearchParams(GoogleBooksRetrievalParamsDto google);
+
+  HardcoverSearchParams toHardcoverSearchParams(HardcoverRetrievalParamsDto hardcover);
 
   default PluginSearchParams toExternalSearchParams(BookRetrievalParamsDto params)
       throws UnprocessableRetrievalParamsException {
@@ -43,6 +47,23 @@ public interface BookRetrievalMapper {
       case HardcoverRetrievalParamsDto hardcoverParamsDto ->
           toHardcoverSearchParams(hardcoverParamsDto);
       default -> throw new UnprocessableRetrievalParamsException(params.getSource());
+    };
+
+  }
+
+  default BookRetrievalParamsDto toBookRetrievalParamsDto(PluginSearchParams params)
+      throws UnprocessableRetrievalParamsException {
+
+    return switch (params) {
+      case GoogleBooksSearchParams googleParams -> BookRetrievalParamsDto.builder()
+          .source(BookSourcePlugin.GOOGLE.name())
+          .params(toGoogleBooksSearchParamsDto(googleParams))
+          .build();
+      case HardcoverSearchParams hardcoverParams -> BookRetrievalParamsDto.builder()
+          .source(BookSourcePlugin.HARDCOVER.name())
+          .params(toHardcoverSearchParamsDto(hardcoverParams))
+          .build();
+      default -> throw new UnprocessableRetrievalParamsException(params.getClass().getName());
     };
 
   }

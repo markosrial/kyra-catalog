@@ -119,7 +119,7 @@ public class CommonControllerAdvice {
   }
 
   @ExceptionHandler(UnsupportedOperationException.class)
-  @ResponseStatus(HttpStatus.BAD_REQUEST)
+  @ResponseStatus(HttpStatus.UNPROCESSABLE_ENTITY)
   public ErrorDto handleUnsupportedOperationException(UnsupportedOperationException exception,
       Locale locale) {
     return errorMapper.fromException(I18NExceptionConstants.UNSUPPORTED_OPERATION, locale);

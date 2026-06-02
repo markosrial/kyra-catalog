@@ -66,7 +66,7 @@ public class HardcoverAPIClient {
     Map<String, Object> searchParams = new HashMap<>();
     searchParams.put("query", search.getQuery());
     searchParams.put("query_type", "Book");
-    searchParams.put("page", search.getPage());
+    searchParams.put("page", search.getPage() + 1); // Starts from 1
     searchParams.put("per_page", search.getPerPage());
     searchParams.put("sort", "_text_match:desc");
     // Add fields and weights if needed
@@ -85,10 +85,14 @@ public class HardcoverAPIClient {
 
   private Map<String, Object> getFieldSearchParams(List<String> fields) {
 
+    if (fields == null) {
+      return Map.of();
+    }
+
     List<String> queryFields = new ArrayList<>();
     List<Integer> queryWeights = new ArrayList<>();
 
-    for (String field : fields) {
+    for (String field : fields.stream().sorted().toList()) {
       if (FIELDS_WEIGHTS.containsKey(field)) {
         queryFields.add(field);
         queryWeights.add(FIELDS_WEIGHTS.get(field));
