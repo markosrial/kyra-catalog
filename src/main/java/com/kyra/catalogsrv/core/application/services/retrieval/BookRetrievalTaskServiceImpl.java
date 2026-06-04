@@ -2,7 +2,6 @@ package com.kyra.catalogsrv.core.application.services.retrieval;
 
 import com.kyra.catalogsrv.core.application.services.retrieval.plugins.BookRetrievalPlugin;
 import com.kyra.catalogsrv.core.domain.catalog.BookSourcePlugin;
-import com.kyra.catalogsrv.core.domain.common.IdGeneratorUtils;
 import com.kyra.catalogsrv.core.domain.common.PageResult;
 import com.kyra.catalogsrv.core.domain.exceptions.InstanceNotFoundException;
 import com.kyra.catalogsrv.core.domain.retrieval.HardcoverBookQueryType;
@@ -35,6 +34,8 @@ public class BookRetrievalTaskServiceImpl implements BookRetrievalTaskService {
 
   private final RetrievalTasksRepository retrievalTasksRepository;
 
+  private final RetrievalTasksActions retrievalTasksActions;
+
   private final BookRetrievalPluginFactory pluginFactory;
 
   private final BookRetrievalRunnable bookRetrievalRunnable;
@@ -52,7 +53,6 @@ public class BookRetrievalTaskServiceImpl implements BookRetrievalTaskService {
   }
 
   @Override
-  @Transactional
   public RetrievalTask triggerTask(BookSourcePlugin sourcePlugin, PluginSearchParams searchParams)
       throws UnsupportedRetrievalParamsException {
 
@@ -63,15 +63,7 @@ public class BookRetrievalTaskServiceImpl implements BookRetrievalTaskService {
       throw new UnsupportedRetrievalParamsException();
     }
 
-    RetrievalTask task = RetrievalTask.builder()
-        .id(IdGeneratorUtils.randomUUIDString())
-        .params(searchParams)
-        .status(TaskStatus.REGISTERED)
-        .createdAt(OffsetDateTime.now(ZoneOffset.UTC))
-        .build();
-    task = retrievalTasksRepository.save(task);
-    // Make sure the task is persisted before running the task
-    retrievalTasksRepository.flush();
+    RetrievalTask task = retrievalTasksActions.createTask(searchParams);
 
     // Run the task asynchronously to retrieve books from the source plugin
     String taskId = task.getId();
@@ -84,18 +76,24 @@ public class BookRetrievalTaskServiceImpl implements BookRetrievalTaskService {
 
   }
 
+  private RetrievalTasksRepository repo;
+
   @Override
   @Transactional
   public RetrievalTask cancelTask(String taskId) throws InstanceNotFoundException {
-    // Validate it exists
-    this.getTask(taskId);
 
-    // If the task doesn't change, then it can't be canceled
-    if (retrievalTasksRepository.finishTask(taskId, TaskStatus.CANCELED, null) == 0) {
-      throw new UnsupportedOperationException();
+    // Validate it exists
+    RetrievalTask task = this.getTask(taskId);
+
+    if (task.getStatus().isFinished()) {
+      throw new UnsupportedOperationException(
+          "Cannot cancel a task that has already finished");
     }
 
-    return this.getTask(taskId);
+    // Modify and return the task
+    task.setStatus(TaskStatus.CANCELED);
+    task.setCompletedAt(OffsetDateTime.now(ZoneOffset.UTC));
+    return task;
   }
 
   @Override

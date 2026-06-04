@@ -7,7 +7,6 @@ import com.kyra.catalogsrv.core.domain.retrieval.PluginSearchParams;
 import com.kyra.catalogsrv.core.domain.retrieval.TaskStatus;
 import com.kyra.catalogsrv.infrastructure.repositories.elasticsearch.BookDraftsRepository;
 import com.kyra.catalogsrv.infrastructure.repositories.elasticsearch.CatalogRepository;
-import com.kyra.catalogsrv.infrastructure.repositories.jpa.RetrievalTasksRepository;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -16,7 +15,6 @@ import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @AllArgsConstructor
@@ -27,11 +25,10 @@ public class BookRetrievalRunnable {
 
   private BookDraftsRepository bookDraftsRepository;
 
-  private RetrievalTasksRepository retrievalTasksRepository;
+  private RetrievalTasksActions retrievalTaskService;
 
   private BookRetrievalConfigProperties config;
 
-  @Transactional
   public void runTask(String taskId, BookSourcePlugin sourcePlugin, BookRetrievalPlugin plugin,
       PluginSearchParams searchParams) {
 
@@ -40,9 +37,7 @@ public class BookRetrievalRunnable {
       final int MAX_ERROR_COUNT = config.getMaxSingleTaskErrors();
       final int MAX_BATCH_SIZE = config.getMaxSingleTaskBatchSize();
 
-      if (retrievalTasksRepository.startTask(taskId) == 0) {
-        throw new UnsupportedOperationException(String.format("Failed to start the task '%s'", taskId));
-      }
+      retrievalTaskService.startTask(taskId);
 
       // Retrieving iteration
       int page = 0;
@@ -56,8 +51,7 @@ public class BookRetrievalRunnable {
 
         // User marks the task as canceled in the middle of the execution,
         // so the process stops and skip the remaining iterations
-        if (retrievalTasksRepository.existsByIdAndStatus(taskId, TaskStatus.CANCELED)) {
-          retrievalTasksRepository.finishTask(taskId, TaskStatus.CANCELED, null);
+        if (retrievalTaskService.isCanceled(taskId)) {
           return;
         }
 
@@ -117,14 +111,14 @@ public class BookRetrievalRunnable {
         }
 
         // 3. Update task progress
-        retrievalTasksRepository.updateTaskRecords(taskId, totalSaved, totalRetrieved);
+        retrievalTaskService.updateProgress(taskId, totalSaved, totalRetrieved);
         page++;
       }
 
-      retrievalTasksRepository.finishTask(taskId, TaskStatus.COMPLETED, null);
+      retrievalTaskService.finishTask(taskId, TaskStatus.COMPLETED, null);
 
     } catch (Exception e) {
-      retrievalTasksRepository.finishTask(taskId, TaskStatus.FAILED,
+      retrievalTaskService.finishTask(taskId, TaskStatus.FAILED,
           ExceptionUtils.getStackTrace(e));
     }
   }

@@ -882,6 +882,27 @@ class BookRetrievalControllerTest {
              }
             """));
 
+    mockMvc.perform(post("/api/v1/books-retrieval/tasks/trigger-retrieval")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                {
+                  "source": "UNKNOWN",
+                  "params": {}
+                }
+                """)
+            .with(ADMIN))
+        .andExpect(status().isBadRequest())
+        .andExpect(content().json("""
+            {
+                "fieldErrors": [
+                  {
+                    "field":"source",
+                    "message":"Invalid enum value."
+                  }
+                ]
+            }
+            """));
+
   }
 
   @Test

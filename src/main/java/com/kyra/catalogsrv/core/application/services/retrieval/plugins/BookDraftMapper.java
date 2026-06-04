@@ -10,13 +10,15 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import org.mapstruct.BeanMapping;
 import org.mapstruct.Mapper;
-import org.mapstruct.MapperConfig;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
-import org.mapstruct.NullValueMappingStrategy;
+import org.mapstruct.NullValueCheckStrategy;
+import org.mapstruct.NullValuePropertyMappingStrategy;
 
-@Mapper(componentModel = "spring")
-@MapperConfig( nullValueMappingStrategy = NullValueMappingStrategy.RETURN_DEFAULT )
+@Mapper(
+    componentModel = "spring",
+    nullValueCheckStrategy = NullValueCheckStrategy.ALWAYS
+)
 public interface BookDraftMapper {
 
   @Named("parsePublishedDate")
@@ -45,14 +47,17 @@ public interface BookDraftMapper {
     return null;
   }
 
-  @BeanMapping(ignoreByDefault = true)
+  @BeanMapping(
+      ignoreByDefault = true,
+      nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE
+  )
   @Mapping(target = "isbn", source = "volumeInfo.ISBN13")
   @Mapping(target = "title", source = "volumeInfo.title")
   @Mapping(target = "authors", source = "volumeInfo.authors")
-  @Mapping(target = "synopsis", source = "volumeInfo.description")
   @Mapping(target = "published", source = "volumeInfo.publishedDate", qualifiedByName = "parsePublishedDate")
-  //@Mapping(target = "genres", expression = "java(mapGenres(dto.getGenres()))")
   @Mapping(target = "numPages", source = "volumeInfo.pageCount")
+  //@Mapping(target = "genres", expression = "java(mapGenres(dto.getGenres()))")
+  @Mapping(target = "synopsis", source = "volumeInfo.description")
   @Mapping(target = "imageLink", source = "volumeInfo.imageLinks.thumbnail")
   Book fromGoogleVolume(GoogleVolumeDto googleVolume);
 
@@ -62,14 +67,17 @@ public interface BookDraftMapper {
 
   List<BookDraft> fromGoogleBooks(List<GoogleVolumeDto> googleVolumes);
 
-  @BeanMapping(ignoreByDefault = true)
+  @BeanMapping(
+      ignoreByDefault = true,
+      nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE
+  )
   @Mapping(target = "title", source = "title")
-  @Mapping(target = "synopsis", source = "description")
   @Mapping(target = "isbn", source = "ISBN13")
   @Mapping(target = "authors", source = "authorNames")
   @Mapping(target = "published", source = "releaseDate", qualifiedByName = "parsePublishedDate")
   //@Mapping(target = "genres", expression = "java(mapGenres(dto.getGenres()))")
   @Mapping(target = "numPages", source = "pages")
+  @Mapping(target = "synopsis", source = "description")
   @Mapping(target = "imageLink", source = "image.url")
   Book fromHardcoverBookDto(HardcoverBookDto hardcoverBook);
 
