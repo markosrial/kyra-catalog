@@ -13,7 +13,6 @@ import lombok.ToString;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@ToString
 public class GoogleBooksSearchParams implements PluginSearchParams {
 
   private String title;

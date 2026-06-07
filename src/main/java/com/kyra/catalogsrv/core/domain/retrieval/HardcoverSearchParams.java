@@ -11,7 +11,6 @@ import lombok.ToString;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@ToString
 public class HardcoverSearchParams implements PluginSearchParams {
 
   private String query;

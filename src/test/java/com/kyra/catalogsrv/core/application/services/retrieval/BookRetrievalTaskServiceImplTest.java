@@ -33,7 +33,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 @DataJpaTest
-@Import({BookRetrievalTaskServiceImpl.class})
+@Import({BookRetrievalTaskServiceImpl.class, RetrievalTasksActions.class})
 @ActiveProfiles({"test", "test-postgres"})
 class BookRetrievalTaskServiceImplTest implements PostgresSQLMixin {
 

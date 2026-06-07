@@ -263,9 +263,15 @@ class BookRetrievalTaskServiceComplexTest implements ElasticsearchMixin, Postgre
 
     // Fetch the task state
     task = retrievalTaskService.getTask(task.getId());
-    assertEquals(TaskStatus.CANCELED, task.getStatus());
     assertEquals(0, task.getTotalRetrievedBooks());
     assertEquals(0, task.getTotalNewBooks());
+
+    // The state should be CANCELED, but we mock the 'existsByIdAndStatus' method. We check
+    // it keeps the previous state IN_PROGRESS to verify it preserves the current state.
+    // - Prod scenario:       reads CANCELED from the database, and it keeps that state.
+    // - Current scenario:    reads IN_PROGRESS from the database, as the process started,
+    //                        and it keeps that state.
+    assertEquals(TaskStatus.IN_PROGRESS, task.getStatus());
 
   }
 

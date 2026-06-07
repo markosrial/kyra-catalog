@@ -28,7 +28,8 @@ public class BookRetrievalParamsDto {
   @JsonTypeInfo(
       use = JsonTypeInfo.Id.NAME,
       include = JsonTypeInfo.As.EXTERNAL_PROPERTY,
-      property = "source"
+      property = "source",
+      defaultImpl = DefaultRetrievalParamsDto.class
   )
   @JsonSubTypes({
       @JsonSubTypes.Type(value = GoogleBooksRetrievalParamsDto.class, name = BookSourceConstants.GOOGLE_PLUGIN),

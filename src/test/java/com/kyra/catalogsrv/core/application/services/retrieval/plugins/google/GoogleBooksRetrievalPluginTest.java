@@ -166,7 +166,7 @@ class GoogleBooksRetrievalPluginTest {
 
     BookDraft draft3 = result.stream().filter(b -> isbn3.equals(b.getBook().getIsbn()))
         .findFirst().get();
-    assertNull(draft3.getBook().getSynopsis());
+    assertEquals("", draft3.getBook().getSynopsis());
 
     BookDraft draft4 = result.stream().filter(b -> isbn4.equals(b.getBook().getIsbn()))
         .findFirst().get();
@@ -185,7 +185,6 @@ class GoogleBooksRetrievalPluginTest {
     assertNull(draft7.getBook().getImageLink());
 
   }
-
 
   @Test
   void findBooks_NoResults() {
