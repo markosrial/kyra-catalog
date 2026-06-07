@@ -1,0 +1,12 @@
+spring:
+  datasource:
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    defer-datasource-initialization: false
+    open-in-view: false
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:postgres/create-tables.sql

@@ -1,15 +1,30 @@
 spring:
   elasticsearch:
     uris: http://localhost:9200
-    username: elastic
-    password: admin
+    username: ${ELASTIC_USER:elastic}
+    password: ${ELASTIC_PASSWORD:admin}
+  datasource:
+    url: jdbc:postgresql://localhost:5432/kyra
+    username: ${POSTGRES_USER:postgres}
+    password: ${POSTGRES_PASSWORD:postgres}
   security:
     oauth2:
       resourceserver:
         jwt:
           issuer-uri: http://localhost:9010/realms/kyra
+  clients:
+    google-books-api:
+      base-url: "https://www.googleapis.com/books/v1"
+      api-key: "${GOOGLE_BOOKS_API_KEY:google-books-api-key}"
+    hardcover-api:
+      base-url: "https://api.hardcover.app/v1/graphql"
+      api-key: "${HARDCOVER_API_KEY:hardcover-api-key}"
+
 
 kyra:
   security:
-    mode: keycloak
+    mode: keycloak # noop | keycloak
     client-id: kyra-catalog-service
+  config:
+    book-retrieval:
+      max-single-task-batch-size: 100

@@ -1,0 +1,137 @@
+package com.kyra.catalogsrv.core.application.services.retrieval;
+
+import com.kyra.catalogsrv.core.application.services.retrieval.plugins.BookRetrievalPlugin;
+import com.kyra.catalogsrv.core.domain.catalog.BookSourcePlugin;
+import com.kyra.catalogsrv.core.domain.common.PageResult;
+import com.kyra.catalogsrv.core.domain.exceptions.InstanceNotFoundException;
+import com.kyra.catalogsrv.core.domain.retrieval.HardcoverBookQueryType;
+import com.kyra.catalogsrv.core.domain.retrieval.PluginSearchParams;
+import com.kyra.catalogsrv.core.domain.retrieval.RetrievalTask;
+import com.kyra.catalogsrv.core.domain.retrieval.RetrievalTaskSort;
+import com.kyra.catalogsrv.core.domain.retrieval.TaskStatus;
+import com.kyra.catalogsrv.core.domain.retrieval.exceptions.UnsupportedRetrievalParamsException;
+import com.kyra.catalogsrv.i18n.I18NEntityConstants;
+import com.kyra.catalogsrv.infrastructure.repositories.jpa.RetrievalTasksRepository;
+import java.time.Duration;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.Arrays;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@AllArgsConstructor
+@Slf4j
+public class BookRetrievalTaskServiceImpl implements BookRetrievalTaskService {
+
+  private final RetrievalTasksRepository retrievalTasksRepository;
+
+  private final RetrievalTasksActions retrievalTasksActions;
+
+  private final BookRetrievalPluginFactory pluginFactory;
+
+  private final BookRetrievalRunnable bookRetrievalRunnable;
+
+  private final Executor bookRetrievalExecutor;
+
+  @Override
+  public List<String> getPluginSources() {
+    return Arrays.stream(BookSourcePlugin.values()).map(Enum::name).sorted().toList();
+  }
+
+  @Override
+  public List<String> getHardcoverQueryTypes() {
+    return Arrays.stream(HardcoverBookQueryType.values()).map(Enum::name).sorted().toList();
+  }
+
+  @Override
+  public RetrievalTask triggerTask(BookSourcePlugin sourcePlugin, PluginSearchParams searchParams)
+      throws UnsupportedRetrievalParamsException {
+
+    BookRetrievalPlugin plugin = pluginFactory.bySourcePlugin(sourcePlugin);
+
+    // Throw error when the plugin type doesn't support the expected search params type
+    if (!plugin.supportsSearchParams(searchParams)) {
+      throw new UnsupportedRetrievalParamsException();
+    }
+
+    RetrievalTask task = retrievalTasksActions.createTask(searchParams);
+
+    // Run the task asynchronously to retrieve books from the source plugin
+    String taskId = task.getId();
+    CompletableFuture.runAsync(
+        () -> bookRetrievalRunnable.runTask(taskId, sourcePlugin, plugin, searchParams),
+        bookRetrievalExecutor);
+
+    // Return the generated task
+    return task;
+
+  }
+
+  private RetrievalTasksRepository repo;
+
+  @Override
+  @Transactional
+  public RetrievalTask cancelTask(String taskId) throws InstanceNotFoundException {
+
+    // Validate it exists
+    RetrievalTask task = this.getTask(taskId);
+
+    if (task.getStatus().isFinished()) {
+      throw new UnsupportedOperationException(
+          "Cannot cancel a task that has already finished");
+    }
+
+    // Modify and return the task
+    task.setStatus(TaskStatus.CANCELED);
+    task.setCompletedAt(OffsetDateTime.now(ZoneOffset.UTC));
+    return task;
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public RetrievalTask getTask(String taskId) throws InstanceNotFoundException {
+    return retrievalTasksRepository.findById(taskId).orElseThrow(
+        () -> new InstanceNotFoundException(I18NEntityConstants.RETRIEVAL_TASK, taskId));
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public PageResult<RetrievalTask> getTasks(PageRequest pageOptions) {
+    Page<RetrievalTask> result = retrievalTasksRepository.findAll(pageOptions.withSort(
+        Sort.by(Sort.Direction.DESC, RetrievalTaskSort.CREATED_AT.getPropertyName())));
+    return PageResult.fromPage(result);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public PageResult<RetrievalTask> getRecentCompletedTasks(Duration duration,
+      PageRequest pageOptions) {
+    Page<RetrievalTask> result = retrievalTasksRepository.findRetrievalTasksByStatusInAndCompletedAtAfter(
+        TaskStatus.finishedStatus(), OffsetDateTime.now(ZoneOffset.UTC).minus(duration),
+        pageOptions.withSort(
+            Sort.by(Sort.Direction.DESC, RetrievalTaskSort.CREATED_AT.getPropertyName())));
+
+    return PageResult.fromPage(result);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public PageResult<RetrievalTask> getActiveTasks(PageRequest pageOptions) {
+    Page<RetrievalTask> result = retrievalTasksRepository.findRetrievalTasksByStatusIn(
+        TaskStatus.pendingStatus(),
+        // Set sort to get the most recent tasks first
+        pageOptions.withSort(
+            Sort.by(Sort.Direction.DESC, RetrievalTaskSort.CREATED_AT.getPropertyName())));
+    return PageResult.fromPage(result);
+  }
+
+}

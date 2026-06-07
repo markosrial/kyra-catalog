@@ -1,3 +1,10 @@
+spring:
+  clients:
+    google-books-api:
+      api-key: "google-books-api-key"
+    hardcover-api:
+      api-key: "Bearer hardcover-api-key"
+
 kyra:
   security:
     mode: noop

@@ -1,0 +1,14 @@
+package com.kyra.catalogsrv.i18n;
+
+public class I18NEntityConstants {
+
+  public static final String BOOK = "kyra.catalog.domain.entity.book";
+
+  public static final String BOOK_DRAFT = "kyra.catalog.domain.entity.bookDraft";
+
+  public static final String RETRIEVAL_TASK = "kyra.catalog.domain.entity.retrievalTask";
+
+  private I18NEntityConstants() {
+  }
+
+}
