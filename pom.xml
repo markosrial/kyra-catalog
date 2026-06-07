@@ -3,9 +3,140 @@
   xmlns="http://maven.apache.org/POM/4.0.0"
   xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 
-  <artifactId>kyra-catalog-service</artifactId>
+  <modelVersion>4.0.0</modelVersion>
 
   <!-- ******* PARENT POM ******* -->
+  <parent>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <groupId>org.springframework.boot</groupId>
+    <version>3.4.5</version>
+    <relativePath/>
+  </parent>
+
+  <!-- ******* MODULE INFO ******* -->
+  <groupId>com.kyra</groupId>
+  <artifactId>kyra-catalog-service</artifactId>
+  <version>0.1.0</version>
+  <description>Kyra Catalog Service</description>
+  <name>KYRA Catalog</name>
+
+  <!-- ******* PROPERTIES ******* -->
+  <properties>
+    <!-- ======= COMPILER OPTIONS ======= -->
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+    <java.version>21</java.version>
+
+    <!-- ======= DEPENDENCIES VERSIONS ======= -->
+    <jackson-databind.version>0.2.1</jackson-databind.version>
+    <lombok.version>1.18.30</lombok.version>
+    <lombok-mapstruct-binding.version>0.2.0</lombok-mapstruct-binding.version>
+    <mapstruct.version>1.6.3</mapstruct.version>
+
+  </properties>
+
+  <!-- ******* PROFILES ******* -->
+  <profiles>
+
+  </profiles>
+
+  <!-- ******* DEPENDENCIES ******* -->
+  <dependencies>
+
+    <!-- ======= SPRING ======= -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-security</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-validation</artifactId>
+    </dependency>
+
+    <!-- ======= SPRING DATA ======= -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-data-elasticsearch</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-data-jpa</artifactId>
+    </dependency>
+
+    <!-- ======= DATABASE ======= -->
+    <dependency>
+      <groupId>org.postgresql</groupId>
+      <artifactId>postgresql</artifactId>
+      <scope>runtime</scope>
+    </dependency>
+
+    <!-- ======= SPRING GRAPHQL ======= -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-graphql</artifactId>
+    </dependency>
+
+    <!-- ======= SPRING OAUTH2 ======= -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
+    </dependency>
+
+    <!-- ======= SPRING TEST ======= -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.security</groupId>
+      <artifactId>spring-security-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.testcontainers</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.testcontainers</groupId>
+      <artifactId>elasticsearch</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.testcontainers</groupId>
+      <artifactId>postgresql</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <artifactId>wiremock-spring-boot</artifactId>
+      <groupId>org.wiremock.integrations</groupId>
+      <version>4.2.1</version>
+      <scope>test</scope>
+    </dependency>
+
+    <!-- ======= LOMBOK ======= -->
+    <dependency>
+      <groupId>org.projectlombok</groupId>
+      <artifactId>lombok</artifactId>
+      <scope>provided</scope>
+      <version>${lombok.version}</version>
+    </dependency>
+
+    <!-- ======= MAPPING ======= -->
+    <dependency>
+      <groupId>org.mapstruct</groupId>
+      <artifactId>mapstruct</artifactId>
+      <version>${mapstruct.version}</version>
+    </dependency>
+
+  </dependencies>
+
+  <!-- ******* BUILD ******* -->
   <build>
     <plugins>
       <plugin>
@@ -46,164 +177,17 @@
     </plugins>
   </build>
 
-  <!-- ******* PARENT INFO ******* -->
-  <dependencies>
-
-    <!-- ======= SPRING ======= -->
-    <dependency>
-      <artifactId>spring-boot-starter-web</artifactId>
-      <groupId>org.springframework.boot</groupId>
-    </dependency>
-    <dependency>
-      <artifactId>spring-boot-starter-security</artifactId>
-      <groupId>org.springframework.boot</groupId>
-    </dependency>
-    <dependency>
-      <artifactId>spring-boot-starter-validation</artifactId>
-      <groupId>org.springframework.boot</groupId>
-    </dependency>
-
-    <!-- ======= SPRING DATA ======= -->
-    <dependency>
-      <artifactId>spring-boot-starter-data-elasticsearch</artifactId>
-      <groupId>org.springframework.boot</groupId>
-    </dependency>
-
-    <dependency>
-      <artifactId>spring-boot-starter-data-jpa</artifactId>
-      <groupId>org.springframework.boot</groupId>
-    </dependency>
-
-    <!-- ======= DATABASE ======= -->
-    <dependency>
-      <artifactId>postgresql</artifactId>
-      <groupId>org.postgresql</groupId>
-      <scope>runtime</scope>
-    </dependency>
-
-    <!-- ======= SPRING GRAPHQL ======= -->
-    <dependency>
-      <artifactId>spring-boot-starter-graphql</artifactId>
-      <groupId>org.springframework.boot</groupId>
-    </dependency>
-
-    <!-- ======= SPRING OAUTH2 ======= -->
-    <dependency>
-      <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
-      <groupId>org.springframework.boot</groupId>
-    </dependency>
-
-    <!-- ======= SPRING TEST ======= -->
-    <dependency>
-      <artifactId>spring-boot-starter-test</artifactId>
-      <groupId>org.springframework.boot</groupId>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <artifactId>spring-security-test</artifactId>
-      <groupId>org.springframework.security</groupId>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <artifactId>junit-jupiter</artifactId>
-      <groupId>org.testcontainers</groupId>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <artifactId>elasticsearch</artifactId>
-      <groupId>org.testcontainers</groupId>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <artifactId>postgresql</artifactId>
-      <groupId>org.testcontainers</groupId>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.wiremock.integrations</groupId>
-      <artifactId>wiremock-spring-boot</artifactId>
-      <version>4.2.1</version>
-      <scope>test</scope>
-    </dependency>
-
-    <!-- ======= LOMBOK ======= -->
-    <dependency>
-      <artifactId>lombok</artifactId>
-      <groupId>org.projectlombok</groupId>
-      <scope>provided</scope>
-      <version>${lombok.version}</version>
-    </dependency>
-
-    <!-- ======= MAPPING ======= -->
-    <dependency>
-      <artifactId>mapstruct</artifactId>
-      <groupId>org.mapstruct</groupId>
-      <version>${mapstruct.version}</version>
-    </dependency>
-
-    <!-- ======= API GENERATION ======= -->
-    <dependency>
-      <artifactId>jackson-databind-nullable</artifactId>
-      <groupId>org.openapitools</groupId>
-      <version>${jackson-databind.version}</version>
-    </dependency>
-    <dependency>
-      <artifactId>springdoc-openapi-ui</artifactId>
-      <groupId>org.springdoc</groupId>
-      <version>${springdoc-openapi-ui.version}</version>
-    </dependency>
-
-  </dependencies>
-  <description>Kyra Catalog Service</description>
-  <groupId>com.kyra</groupId>
-  <modelVersion>4.0.0</modelVersion>
-  <name>KYRA Catalog</name>
-
-  <!-- ******* PROPERTIES ******* -->
-  <parent>
-    <artifactId>spring-boot-starter-parent</artifactId>
-    <groupId>org.springframework.boot</groupId>
-    <relativePath/>
-    <version>3.4.5</version>
-  </parent>
-
-  <!-- ******* PROFILES ******* -->
-  <profiles>
-
-  </profiles>
-
-  <!-- ******* DEPENDENCIES ******* -->
-  <properties>
-    <!-- ======= COMPILER OPTIONS ======= -->
-    <jackson-databind.version>0.2.1</jackson-databind.version>
-    <java.version>21</java.version>
-
-    <!-- ======= DEPENDENCIES VERSIONS ======= -->
-    <lombok.version>1.18.30</lombok.version>
-    <mapstruct.version>1.6.3</mapstruct.version>
-    <lombok-mapstruct-binding.version>0.2.0</lombok-mapstruct-binding.version>
-    <openapi-generator.version>7.8.0</openapi-generator.version>
-
-    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-    <springdoc-openapi-ui.version>1.7.0</springdoc-openapi-ui.version>
-
-  </properties>
-
-  <!-- ******* BUILD ******* -->
+  <!-- ******* REPOSITORIES ******* -->
   <repositories>
 
   </repositories>
 
-  <!-- ******* REPOSITORIES ******* -->
+  <!-- ******* SCM ******* -->
   <scm>
     <connection/>
     <developerConnection/>
     <tag/>
     <url/>
   </scm>
-
-  <!-- ******* SCM ******* -->
-  <version>0.1.0-SNAPSHOT</version>
 
 </project>

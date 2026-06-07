@@ -13,7 +13,6 @@ import java.util.Set;
 import javax.naming.LimitExceededException;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -118,8 +117,7 @@ public class BookRetrievalRunnable {
       retrievalTaskService.finishTask(taskId, TaskStatus.COMPLETED, null);
 
     } catch (Exception e) {
-      retrievalTaskService.finishTask(taskId, TaskStatus.FAILED,
-          ExceptionUtils.getStackTrace(e));
+      retrievalTaskService.finishTask(taskId, TaskStatus.FAILED, e.getMessage());
     }
   }
 
