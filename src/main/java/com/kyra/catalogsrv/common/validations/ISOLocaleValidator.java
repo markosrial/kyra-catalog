@@ -11,7 +11,7 @@ public class ISOLocaleValidator implements ConstraintValidator<ValidISOLocale, S
 
   @Override
   public boolean isValid(String localeString, ConstraintValidatorContext context) {
-    if (localeString == null || localeString.isBlank()) {
+    if (localeString == null) {
       return true;
     }
 
