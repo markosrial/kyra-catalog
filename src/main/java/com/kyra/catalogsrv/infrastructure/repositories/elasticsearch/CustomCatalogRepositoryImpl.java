@@ -66,11 +66,12 @@ public class CustomCatalogRepositoryImpl implements CustomCatalogRepository {
 
     // Add the keywords to search
     if (filter.getKeywords() != null && !filter.getKeywords().isEmpty()) {
-      boolQuery.must(QueryBuilders.multiMatch(mm -> mm
+      boolQuery.should(QueryBuilders.multiMatch(mm -> mm
           .query(filter.getKeywords())
-          .fields(BookProps.TITLE_TEXT + "^2", BookProps.SYNOPSIS + "^1")
+          .fields(BookProps.TITLE_TEXT + "^2", BookProps.SYNOPSIS + "^1",
+              BookProps.AUTHORS_TEXT + "^1")
           .fuzziness(ESQueryConstants.FUZZINESS_AUTO)
-          .type(TextQueryType.BestFields))
+          .type(TextQueryType.MostFields))
       );
     }
 
