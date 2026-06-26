@@ -90,4 +90,42 @@ public class TrackingServiceImpl implements TrackingService {
 
   }
 
+  @Transactional
+  @Override
+  public Tracker updateTracker(String username, Tracker trackerUpdate)
+      throws InstanceNotFoundException, InstancePropertyException {
+
+    Tracker tracker = this.getTracker(username, trackerUpdate.getId());
+
+    if (!tracker.getBookId().equals(trackerUpdate.getBookId())) {
+      throw new UnmodifiableInstancePropertyException(I18NEntityConstants.TRACKER, I18NPropertyConstants.BOOK_ID, tracker.getBookId(), trackerUpdate.getBookId());
+    }
+
+    // Update if book title present - Useful when book title was changed
+    if (trackerUpdate.getBookTitle() != null) {
+      tracker.setBookTitle(trackerUpdate.getBookTitle());
+    }
+
+    tracker.setStatus(trackerUpdate.getStatus());
+    tracker.setFormat(trackerUpdate.getFormat());
+    tracker.setRating(trackerUpdate.getRating());
+    tracker.setCriteriaRatings(trackerUpdate.getCriteriaRatings());
+    tracker.setReaction(trackerUpdate.getReaction());
+    tracker.setFavouriteCharacter(trackerUpdate.getFavouriteCharacter());
+    tracker.setFavouriteShip(trackerUpdate.getFavouriteShip());
+    tracker.setFavouriteChapters(trackerUpdate.getFavouriteChapters());
+
+    // Apply status change
+    TrackerStatusCommand statusCommand = TrackerStatusCommand.builder()
+        .status(trackerUpdate.getStatus())
+        .startDate(trackerUpdate.getStartDate())
+        .dropDate(trackerUpdate.getDropDate())
+        .finishDate(trackerUpdate.getFinishDate())
+        .build();
+    tracker.applyTrackerStatus(statusCommand);
+
+    return tracker;
+
+  }
+
 }
