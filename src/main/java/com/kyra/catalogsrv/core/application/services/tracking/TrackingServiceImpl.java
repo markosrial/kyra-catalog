@@ -128,4 +128,63 @@ public class TrackingServiceImpl implements TrackingService {
 
   }
 
+  @Transactional
+  @Override
+  public void discardTracker(String username, Integer trackerId) throws InstanceNotFoundException {
+
+    // Validate it exists for the user
+    checkUserTracker(username, trackerId);
+
+    trackersRepository.deleteById(trackerId);
+
+  }
+
+  @Transactional(readOnly = true)
+  @Override
+  public Tracker getTracker(String username, Integer trackerId) throws InstanceNotFoundException {
+
+    Tracker tracker = trackersRepository.findByIdAndUsername(trackerId, username)
+        .orElseThrow(() -> new InstanceNotFoundException(I18NEntityConstants.TRACKER, trackerId));
+
+    // Force loading lazy collections
+    tracker.getFavouriteChapters().size();
+
+    return tracker;
+  }
+
+  @Transactional(readOnly = true)
+  @Override
+  public Tracker getTrackerByBook(String username, String bookId)
+      throws InstancePropertyNotFoundException {
+
+    Tracker tracker = trackersRepository.findByBookIdAndUsername(bookId, username)
+        .orElseThrow(() -> new InstancePropertyNotFoundException(I18NEntityConstants.TRACKER,
+            I18NPropertyConstants.BOOK_ID, bookId));
+
+    // Force loading lazy collections
+    tracker.getFavouriteChapters().size();
+
+    return tracker;
+  }
+
+  @Transactional(readOnly = true)
+  @Override
+  public PageResult<Tracker> searchTrackers(String username, TrackerStatus status,
+      PageRequest pageOptions) {
+
+    return PageResult.fromPage(
+        trackersRepository.getTrackerByUsernameAndStatus(username, status,
+            pageOptions.withSort(Direction.DESC, TrackerSort.LAST_MODIFICATION.getPropertyName())));
+
+  }
+
+  private void checkUserTracker(String username, Integer trackerId)
+      throws InstanceNotFoundException {
+
+    if (!trackersRepository.existsByIdAndUsername(trackerId, username)) {
+      throw new InstanceNotFoundException(I18NEntityConstants.TRACKER, trackerId);
+    }
+
+  }
+
 }
