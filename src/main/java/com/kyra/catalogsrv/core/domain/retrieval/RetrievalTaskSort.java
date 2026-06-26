@@ -1,7 +1,7 @@
 package com.kyra.catalogsrv.core.domain.retrieval;
 
 import com.kyra.catalogsrv.core.domain.common.SortingEnum;
-import com.kyra.catalogsrv.infrastructure.repositories.elasticsearch.constants.RetrievalTaskProps;
+import com.kyra.catalogsrv.core.domain.retrieval.constants.RetrievalTaskProps;
 
 public enum RetrievalTaskSort implements SortingEnum {
 

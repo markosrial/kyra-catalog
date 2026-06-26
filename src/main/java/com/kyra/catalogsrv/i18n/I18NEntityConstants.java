@@ -8,6 +8,8 @@ public class I18NEntityConstants {
 
   public static final String RETRIEVAL_TASK = "kyra.catalog.domain.entity.retrievalTask";
 
+  public static final String TRACKER = "kyra.catalog.domain.entity.tracker";
+
   private I18NEntityConstants() {
   }
 
