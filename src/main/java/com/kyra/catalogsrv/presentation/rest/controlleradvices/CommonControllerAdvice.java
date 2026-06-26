@@ -5,6 +5,7 @@ import com.kyra.catalogsrv.core.domain.exceptions.DuplicatedInstancePropertyExce
 import com.kyra.catalogsrv.core.domain.exceptions.InstanceNotFoundException;
 import com.kyra.catalogsrv.core.domain.exceptions.InstancePropertyNotFoundException;
 import com.kyra.catalogsrv.core.domain.exceptions.InvalidEnumValueException;
+import com.kyra.catalogsrv.core.domain.exceptions.UnmodifiableInstancePropertyException;
 import com.kyra.catalogsrv.i18n.I18NExceptionConstants;
 import com.kyra.catalogsrv.presentation.rest.dtos.common.ErrorDto;
 import com.kyra.catalogsrv.presentation.rest.dtos.common.ErrorMapper;
@@ -70,6 +71,14 @@ public class CommonControllerAdvice {
       InstancePropertyNotFoundException exception, Locale locale) {
     return errorMapper.fromInstancePropertyException(exception,
         I18NExceptionConstants.INSTANCE_PROPERTY_NOT_FOUND, locale);
+  }
+
+  @ExceptionHandler(UnmodifiableInstancePropertyException.class)
+  @ResponseStatus(HttpStatus.BAD_REQUEST)
+  public ErrorDto handleUnmodifiableInstancePropertyException(
+      UnmodifiableInstancePropertyException exception, Locale locale) {
+    return errorMapper.fromUnmodifiableInstancePropertyException(exception,
+        I18NExceptionConstants.UNMODIFIABLE_INSTANCE_PROPERTY, locale);
   }
 
   /* Generic exceptions */
