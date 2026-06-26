@@ -2,6 +2,7 @@ package com.kyra.catalogsrv.infrastructure.repositories.elasticsearch;
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.elasticsearch._types.FieldValue;
+import co.elastic.clients.elasticsearch._types.aggregations.Aggregation;
 import co.elastic.clients.elasticsearch._types.query_dsl.BoolQuery;
 import co.elastic.clients.elasticsearch._types.query_dsl.DateRangeQuery;
 import co.elastic.clients.elasticsearch._types.query_dsl.QueryBuilders;
@@ -12,6 +13,7 @@ import co.elastic.clients.elasticsearch.core.search.Suggestion;
 import com.kyra.catalogsrv.core.domain.catalog.Book;
 import com.kyra.catalogsrv.core.domain.catalog.BookHighlights;
 import com.kyra.catalogsrv.core.domain.catalog.BookHit;
+import com.kyra.catalogsrv.core.domain.catalog.BookSearchFacets;
 import com.kyra.catalogsrv.core.domain.catalog.CatalogSearchFilter;
 import com.kyra.catalogsrv.infrastructure.repositories.elasticsearch.constants.BookProps;
 import com.kyra.catalogsrv.infrastructure.repositories.elasticsearch.constants.ESQueryConstants;
@@ -28,10 +30,14 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.elasticsearch.annotations.DateFormat;
+import org.springframework.data.elasticsearch.client.elc.ElasticsearchAggregations;
+import org.springframework.data.elasticsearch.client.elc.NativeQuery;
 import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
+import org.springframework.data.elasticsearch.core.SearchHits;
 import org.springframework.data.elasticsearch.core.query.Criteria;
 import org.springframework.data.elasticsearch.core.query.CriteriaQuery;
 import org.springframework.data.elasticsearch.core.query.FetchSourceFilter;
+import org.springframework.data.elasticsearch.core.query.Query;
 import org.springframework.stereotype.Repository;
 
 @AllArgsConstructor
@@ -212,4 +218,44 @@ public class CustomCatalogRepositoryImpl implements CustomCatalogRepository {
         .map(sugOpt -> sugOpt.text()).toList();
 
   }
+
+  @Override
+  public BookSearchFacets getBookFacets(List<String> bookIds, int maxSize) {
+
+    String authorsAggregationKey = "authors-agg";
+    String genresAggregationKey = "genres-agg";
+    String tropesAggregationKey = "tropes-agg";
+
+    Query query = NativeQuery.builder()
+        .withQuery(q -> q
+            .terms(t -> t
+                .field(BookProps.BOOK_ID)
+                .terms(v -> v.value(
+                    bookIds.stream().map(FieldValue::of).toList()
+                ))
+            )
+        )
+        .withMaxResults(0)
+        .withAggregation(authorsAggregationKey, Aggregation.of(
+            a -> a.terms(t -> t.field(BookProps.AUTHORS).size(maxSize))))
+        .withAggregation(genresAggregationKey, Aggregation.of(
+            a -> a.terms(t -> t.field(BookProps.GENRES).size(maxSize))))
+        .withAggregation(tropesAggregationKey, Aggregation.of(
+            a -> a.terms(t -> t.field(BookProps.TROPES).size(maxSize))))
+        .build();
+
+    SearchHits<Book> result = elasticsearchOperations.search(query, Book.class);
+
+    result.getMaxScore();
+
+    ElasticsearchAggregations aggregations = (ElasticsearchAggregations) result.getAggregations();
+
+    return BookSearchFacets.builder()
+        .authors(ESSearchRequestUtils.extractFacets(aggregations, authorsAggregationKey))
+        .genres(ESSearchRequestUtils.extractFacets(aggregations, genresAggregationKey))
+        .tropes(ESSearchRequestUtils.extractFacets(aggregations, tropesAggregationKey))
+        .build();
+
+  }
+
 }

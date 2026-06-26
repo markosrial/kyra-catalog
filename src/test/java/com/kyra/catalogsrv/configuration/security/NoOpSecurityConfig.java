@@ -38,7 +38,8 @@ public class NoOpSecurityConfig {
         .roles(UserRoles.USER)
         .authorities(
             UserPermissions.READ_CATALOG,
-            UserPermissions.QUERY_EXTERNAL_SOURCE_BOOKS)
+            UserPermissions.QUERY_EXTERNAL_SOURCE_BOOKS,
+            UserPermissions.MANAGE_MY_TRACKERS)
         .build();
 
     UserDetails admin = User.withUsername("admin")

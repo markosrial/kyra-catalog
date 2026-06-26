@@ -1,4 +1,4 @@
-package com.kyra.catalogsrv.infrastructure.repositories.elasticsearch.constants;
+package com.kyra.catalogsrv.core.domain.retrieval.constants;
 
 public class RetrievalTaskProps {
 
