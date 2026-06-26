@@ -18,6 +18,8 @@ public class UserPermissions {
 
   public static final String MANAGE_BOOK_DRAFTS = "manage_book_drafts";
 
+  public static final String MANAGE_MY_TRACKERS = "manage_my_trackers";
+
   private UserPermissions() {
   }
 

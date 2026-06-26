@@ -26,6 +26,9 @@ spring:
   sql:
     init:
       mode: never
+  cache:
+    cache-names:
+      - user-tracking-stats
   jackson:
     time-zone: UTC
     default-property-inclusion: non_null
@@ -48,6 +51,6 @@ kyra:
       max-single-task-errors: 10
       google-page-size: 40
       hardcover-page-size: 200
-      executor-pool-size: 20
-      executor-queue-size: 100
+      executor-pool-size: 5
+      executor-queue-size: 20
       max-book-drafts-batch-size: 1_000
