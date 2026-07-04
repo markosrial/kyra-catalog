@@ -9,9 +9,7 @@ To launch in Kibana console ([Kibana Console](http://localhost:5601/app/dev_tool
   DELETE /catalog
   
   DELETE /book_drafts
-  
-  DELETE /retrieval_tasks
-  
+
   ```
 
 - Catalog index creation:
@@ -21,9 +19,7 @@ To launch in Kibana console ([Kibana Console](http://localhost:5601/app/dev_tool
   
   PUT /book_drafts
   <book-drafts-index.json>
-  
-  PUT /retrieval_tasks
-  <retrieval-tasks-index.json>
+
   ```
     - Guide ES:
       ```shell
