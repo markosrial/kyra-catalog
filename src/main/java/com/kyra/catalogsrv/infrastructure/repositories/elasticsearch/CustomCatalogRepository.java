@@ -1,6 +1,7 @@
 package com.kyra.catalogsrv.infrastructure.repositories.elasticsearch;
 
 import com.kyra.catalogsrv.core.domain.catalog.BookHit;
+import com.kyra.catalogsrv.core.domain.catalog.BookSearchFacets;
 import com.kyra.catalogsrv.core.domain.catalog.CatalogSearchFilter;
 import java.util.List;
 import java.util.Set;
@@ -31,5 +32,14 @@ public interface CustomCatalogRepository {
    * @return the slice of matching authors
    */
   List<String> autocompleteAuthors(String prefixName, int size);
+
+  /**
+   * Get the book facets for a list of book ids.
+   *
+   * @param bookIds the book ids
+   * @param maxSize the max siz results for each facet
+   * @return facets aggregation
+   */
+  BookSearchFacets getBookFacets(List<String> bookIds, int maxSize);
 
 }

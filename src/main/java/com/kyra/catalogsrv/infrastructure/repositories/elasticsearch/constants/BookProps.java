@@ -8,6 +8,8 @@ public class BookProps {
 
   public static final String AUTHORS_TEXT = "authors.text";
 
+  public static final String BOOK_ID = "bookId";
+
   public static final String ISBN = "isbn";
 
   public static final String GENRES = "genres";

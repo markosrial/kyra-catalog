@@ -7,6 +7,11 @@ spring:
     url: jdbc:postgresql://localhost:5432/kyra
     username: ${POSTGRES_USER:postgres}
     password: ${POSTGRES_PASSWORD:postgres}
+  jpa:
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
   security:
     oauth2:
       resourceserver:
