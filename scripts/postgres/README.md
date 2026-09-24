@@ -32,6 +32,41 @@ psql -U postgres -d kyra -f create-tables.sql
 
 ---
 
+## Load sample data (Optional)
+
+A sample dataset is provided to populate the database with reading trackers for development and testing purposes.
+
+Execute:
+
+```sql
+\i trackers-sample-data.sql
+```
+
+Or using `psql`:
+
+```bash
+psql -U postgres -d kyra -f trackers-sample-data.sql
+```
+
+> **Note**
+>
+> The sample data uses a placeholder username. Before using the application, update it to the Keycloak username assigned to your user.
+
+
+### Update sample username
+
+Replace the placeholder username with your own Keycloak username.
+
+Example:
+
+```sql
+UPDATE trackers
+SET username = '<your-keycloak-username>'
+WHERE username = 'mock-user1';
+```
+
+---
+
 ## Database schema
 
 The script creates the following tables:
